@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedro Jaloto | Nutri Performance Tech</title>
+<meta name="description" content="Nutrição de performance orientada por dados. Calculadora de eletrólitos para atletas de endurance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1220;
+    --bg3: #111827;
+    --card: #0f1623;
+    --card2: #131d2e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f4ff;
+    --text2: #8a97b0;
+    --text3: #5a6880;
+    --accent: #00e5ff;
+    --accent2: #0095ff;
+    --green: #00f59b;
+    --orange: #ff7b00;
+    --red: #ff3d5a;
+    --yellow: #ffd600;
+    --whatsapp: #25D366;
+    --strava: #FC4C02;
+    --glow: 0 0 40px rgba(0,229,255,0.12);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fa;
+    --bg2: #edf0f7;
+    --bg3: #e4e8f2;
+    --card: #ffffff;
+    --card2: #f0f4ff;
+    --border: rgba(0,0,0,0.07);
+    --border2: rgba(0,0,0,0.12);
+    --text: #0d1220;
+    --text2: #4a5568;
+    --text3: #8a9ab5;
+    --glow: 0 0 40px rgba(0,149,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: background 0.3s, color 0.3s;
+  }
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 10px; }
+
+  /* ============ NAVBAR ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(8,12,20,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.3s;
+  }
+  [data-theme="light"] nav { background: rgba(245,247,250,0.9); }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: var(--radius-sm);
+    border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; text-decoration: none;
+    transition: all 0.2s; outline: none;
+  }
+  .nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-wa {
+    background: rgba(37,211,102,0.15);
+    color: var(--whatsapp);
+    border: 1px solid rgba(37,211,102,0.25);
+  }
+  .btn-wa:hover { background: rgba(37,211,102,0.25); transform: translateY(-1px); }
+  .btn-strava {
+    background: rgba(252,76,2,0.15);
+    color: var(--strava);
+    border: 1px solid rgba(252,76,2,0.25);
+  }
+  .btn-strava:hover { background: rgba(252,76,2,0.25); transform: translateY(-1px); }
+  .btn-theme {
+    background: var(--card);
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    padding: 7px 10px;
+  }
+  .btn-theme:hover { color: var(--accent); border-color: var(--accent); }
+  .nav-link {
+    color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 500;
+    padding: 7px 12px; border-radius: var(--radius-sm);
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-link:hover { color: var(--accent); background: rgba(0,229,255,0.07); }
+  .hamburger { display: none; background: none; border: none; color: var(--text); cursor: pointer; padding: 8px; }
+  .mobile-menu {
+    display: none; position: fixed; top: 60px; left: 0; right: 0;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 16px; flex-direction: column; gap: 10px; z-index: 99;
+  }
+  .mobile-menu.open { display: flex; }
+
+  /* ============ MAIN LAYOUT ============ */
+  main { padding-top: 60px; }
+  section { padding: 80px 24px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: calc(100vh - 60px);
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 60px 24px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 70% 60% at 60% 40%, rgba(0,149,255,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 20% 80%, rgba(0,229,255,0.05) 0%, transparent 70%);
+  }
+  .hero-grid-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-content { position: relative; z-index: 1; width: 100%; max-width: 1100px; margin: 0 auto; }
+  .hero-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 24px; height: 2px;
+    background: var(--accent);
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 7vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .h1-accent {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-size: 17px; color: var(--text2); max-width: 460px;
+    margin-bottom: 36px; font-weight: 400;
+  }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn-primary {
+    display: flex; align-items: center; gap: 9px;
+    padding: 14px 28px; border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #000; font-weight: 700; font-size: 15px;
+    border: none; cursor: pointer; text-decoration: none;
+    transition: all 0.25s; box-shadow: 0 4px 20px rgba(0,149,255,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,149,255,0.45); }
+  .btn-secondary {
+    display: flex; align-items: center; gap: 8px;
+    padding: 13px 22px; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border2); cursor: pointer; text-decoration: none;
+    font-size: 14px; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.06); }
+  /* HERO DASHBOARD CARDS */
+  .hero-dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .dash-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+    animation: fadeUp 0.6s ease both;
+  }
+  .dash-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--glow); }
+  .dash-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .dash-card:hover::before { opacity: 1; }
+  .dash-card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    color: var(--text3); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .dash-card-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px; line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: all 0.4s;
+  }
+  .dash-card-unit { font-size: 12px; color: var(--text3); margin-top: 4px; }
+  .dash-card-bar {
+    margin-top: 12px; height: 3px; background: var(--bg3);
+    border-radius: 10px; overflow: hidden;
+  }
+  .dash-card-bar-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .dash-card-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; padding: 3px 8px; border-radius: 20px;
+    margin-top: 10px; font-weight: 600;
+  }
+  .tag-ok { background: rgba(0,245,155,0.12); color: var(--green); }
+  .tag-warn { background: rgba(255,123,0,0.12); color: var(--orange); }
+  .tag-alert { background: rgba(255,61,90,0.12); color: var(--red); }
+
+  /* ============ HOW IT WORKS ============ */
+  .how-section { background: var(--bg2); }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .section-sub { color: var(--text2); max-width: 500px; margin-bottom: 52px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
+  .steps::before {
+    content: ''; position: absolute;
+    top: 36px; left: calc(12.5% + 12px); right: calc(12.5% + 12px);
+    height: 1px; background: linear-gradient(90deg, transparent, var(--accent2), var(--accent), transparent);
+    z-index: 0;
+  }
+  .step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px 20px;
+    position: relative; z-index: 1; transition: all 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .step:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    width: 52px; height: 52px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 50%; margin-bottom: 16px;
+  }
+  .step h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .step p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* ============ TESTIMONIALS ============ */
+  .testimonials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .testi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .testi-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .testi-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .testi-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #000;
+  }
+  .testi-name { font-weight: 700; font-size: 14px; }
+  .testi-meta { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+  .testi-log {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--accent);
+    background: rgba(0,229,255,0.06); border-radius: 6px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .testi-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* ============ CALCULATOR ============ */
+  #calculadora { background: var(--bg); }
+  .calc-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .calc-panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+  }
+  .panel-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: 2px;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border2), transparent);
+  }
+  .form-group { margin-bottom: 22px; }
+  .form-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text);
+  }
+  .form-hint { font-size: 11px; color: var(--text3); font-weight: 400; }
+  .tooltip-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bg3); color: var(--text3);
+    font-size: 10px; cursor: help; position: relative;
+  }
+  .tooltip-icon:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg3); color: var(--text);
+    font-size: 11px; font-weight: 400; padding: 6px 10px;
+    border-radius: 6px; border: 1px solid var(--border2);
+    white-space: nowrap; z-index: 50; pointer-events: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  /* SLIDER */
+  .slider-wrap { position: relative; }
+  .custom-slider {
+    -webkit-appearance: none;
+    width: 100%; height: 4px;
+    background: var(--bg3);
+    border-radius: 10px; outline: none; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .custom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    cursor: pointer; box-shadow: 0 0 0 3px rgba(0,229,255,0.2);
+    transition: box-shadow 0.2s;
+  }
+  .custom-slider::-webkit-slider-thumb:hover { box-shadow: 0 0 0 5px rgba(0,229,255,0.3); }
+  .slider-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text3); margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .slider-value {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 6px; padding: 3px 10px; margin-left: 10px;
+    transition: all 0.2s; min-width: 55px; text-align: center;
+  }
+  /* TOGGLE GROUP */
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .toggle-btn {
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--text2); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .toggle-btn.active {
+    background: rgba(0,149,255,0.15); color: var(--accent);
+    border-color: var(--accent); font-weight: 600;
+  }
+  /* SELECT */
+  .custom-select {
+    width: 100%; padding: 10px 14px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text); border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a97b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    transition: border-color 0.2s;
+  }
+  .custom-select:focus { border-color: var(--accent); }
+  /* RADIO BLOCKS */
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+  .radio-option {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); cursor: pointer;
+    transition: all 0.2s; background: transparent;
+  }
+  .radio-option:hover { border-color: var(--border2); background: var(--bg3); }
+  .radio-option.selected { border-color: var(--accent); background: rgba(0,229,255,0.05); }
+  .radio-option input[type="radio"] { accent-color: var(--accent); margin-top: 2px; }
+  .radio-label { font-size: 13px; font-weight: 500; }
+  .radio-sublabel { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  /* COLLAPSIBLE INPUT */
+  .sub-input {
+    margin-top: 12px; padding: 14px;
+    background: var(--bg3); border-radius: var(--radius-sm);
+    border: 1px solid var(--border); animation: fadeIn 0.2s ease;
+  }
+  .sub-input label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; }
+  .num-input {
+    width: 100%; padding: 9px 12px;
+    background: var(--card); border: 1px solid var(--border2);
+    color: var(--text); border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace; font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .num-input:focus { border-color: var(--accent); }
+  .inline-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* CALC BUTTON */
+  .calc-btn {
+    width: 100%; padding: 16px; margin-top: 8px;
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #000; font-weight: 700; font-size: 16px;
+    border: none; border-radius: var(--radius-sm); cursor: pointer;
+    transition: all 0.25s; box-shadow: 0 4px 20px rgba(0,149,255,0.3);
+    font-family: 'DM Sans', sans-serif; letter-spacing: 0.3px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+  }
+  .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,149,255,0.4); }
+  .calc-btn:active { transform: translateY(0); }
+  /* ============ RESULTS ============ */
+  .results-panel { display: flex; flex-direction: column; gap: 14px; }
+  .result-card {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    transition: all 0.3s;
+  }
+  .result-card.highlight { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(0,229,255,0.1); }
+  .result-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 2px; color: var(--text3);
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .result-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; transition: all 0.4s;
+  }
+  .result-range { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+  .result-desc { font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  /* ALERTS */
+  .alert-box {
+    display: flex; gap: 10px; padding: 14px;
+    border-radius: var(--radius-sm); margin-bottom: 10px;
+    border: 1px solid;
+  }
+  .alert-warn { background: rgba(255,214,0,0.08); border-color: rgba(255,214,0,0.3); color: var(--yellow); }
+  .alert-danger { background: rgba(255,61,90,0.08); border-color: rgba(255,61,90,0.3); color: var(--red); }
+  .alert-ok { background: rgba(0,245,155,0.08); border-color: rgba(0,245,155,0.3); color: var(--green); }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-text { font-size: 12px; line-height: 1.5; }
+  .alert-text strong { font-size: 13px; display: block; margin-bottom: 2px; }
+  /* HOURLY TABLE */
+  .hourly-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .hourly-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 1.5px; color: var(--text3);
+    text-transform: uppercase; padding: 8px 12px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .hourly-table td {
+    padding: 10px 12px; font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .hourly-table tr:hover td { background: var(--bg3); }
+  .hourly-table tr:last-child td { border-bottom: none; }
+  .hour-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; color: var(--accent);
+  }
+  /* CHART */
+  .chart-wrap {
+    position: relative; padding: 20px 0 0;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    margin-top: 14px;
+  }
+  .chart-title { font-size: 12px; color: var(--text3); margin-bottom: 16px; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 100px; }
+  .chart-bar-group { flex: 1; display: flex; gap: 3px; align-items: flex-end; }
+  .chart-bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    transition: height 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    min-height: 4px;
+  }
+  .bar-loss { background: rgba(255,61,90,0.5); }
+  .bar-intake { background: linear-gradient(180deg, var(--accent), var(--accent2)); }
+  .chart-legend { display: flex; gap: 16px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text3); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+  /* DISCLAIMER */
+  .disclaimer {
+    background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px; margin-top: 20px;
+    font-size: 11px; color: var(--text3); line-height: 1.6;
+  }
+  .disclaimer strong { color: var(--text2); }
+  /* SHARE BAR */
+  .share-bar {
+    display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .share-btn {
+    flex: 1; min-width: 140px; padding: 12px 16px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--text); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s; text-decoration: none;
+  }
+  .share-btn:hover { transform: translateY(-1px); }
+  .share-btn.wa { border-color: rgba(37,211,102,0.3); color: var(--whatsapp); }
+  .share-btn.wa:hover { background: rgba(37,211,102,0.1); }
+  .share-btn.copy { border-color: var(--border2); }
+  .share-btn.copy:hover { border-color: var(--accent); color: var(--accent); }
+  /* WIZARD MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 32px;
+    max-width: 480px; width: 100%;
+    animation: fadeUp 0.3s ease;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--bg3); border: none; color: var(--text2);
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { color: var(--text); background: var(--border2); }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; margin-bottom: 8px; color: var(--accent);
+  }
+  .modal-step { font-size: 11px; color: var(--text3); margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; }
+  .wizard-q { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .wizard-opts { display: flex; flex-direction: column; gap: 8px; }
+  .wizard-opt {
+    padding: 12px 16px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2); cursor: pointer;
+    background: transparent; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: all 0.2s; text-align: left;
+  }
+  .wizard-opt:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.05); }
+  .wizard-opt.selected { border-color: var(--accent); background: rgba(0,229,255,0.1); color: var(--accent); font-weight: 600; }
+  .wizard-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .wizard-result { text-align: center; padding: 20px 0; }
+  .wizard-result-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px; color: var(--accent); line-height: 1;
+  }
+  .wizard-result-label { font-size: 14px; color: var(--text2); margin-top: 4px; }
+  /* STICKY BAR */
+  .sticky-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+    background: rgba(8,12,20,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 10px 20px;
+    display: none; align-items: center; justify-content: center; gap: 12px;
+  }
+  [data-theme="light"] .sticky-bar { background: rgba(245,247,250,0.95); }
+  .sticky-bar.visible { display: flex; }
+  .sticky-btn {
+    flex: 1; max-width: 200px; padding: 12px 16px;
+    border-radius: var(--radius-sm); border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .sticky-wa { background: var(--whatsapp); color: #fff; }
+  .sticky-wa:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .sticky-str { background: var(--strava); color: #fff; }
+  .sticky-str:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* ============ CTA FINAL ============ */
+  .cta-final {
+    text-align: center; padding: 100px 24px;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%);
+    position: relative; overflow: hidden;
+  }
+  .cta-final-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,149,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-final h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 72px); margin-bottom: 16px; letter-spacing: 2px;
+  }
+  .cta-final p { color: var(--text2); max-width: 500px; margin: 0 auto 40px; font-size: 16px; }
+  .cta-final-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .cta-big {
+    padding: 18px 36px; border-radius: var(--radius-sm);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; transition: all 0.25s;
+    border: none;
+  }
+  .cta-big-wa {
+    background: var(--whatsapp); color: #fff;
+    box-shadow: 0 6px 24px rgba(37,211,102,0.3);
+  }
+  .cta-big-wa:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(37,211,102,0.4); }
+  .cta-big-str {
+    background: var(--strava); color: #fff;
+    box-shadow: 0 6px 24px rgba(252,76,2,0.3);
+  }
+  .cta-big-str:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(252,76,2,0.4); }
+
+  /* ============ FOOTER ============ */
+  footer {
+    text-align: center; padding: 28px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.5; }
+  }
+  .blink { animation: pulse 2s ease infinite; }
+  .anim-1 { animation-delay: 0.1s; }
+  .anim-2 { animation-delay: 0.2s; }
+  .anim-3 { animation-delay: 0.3s; }
+  .anim-4 { animation-delay: 0.4s; }
+  [data-aos] { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  [data-aos].aos-visible { opacity: 1; transform: none; }
+
+  /* ============ EMPTY STATE ============ */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 60px 20px; text-align: center;
+    color: var(--text3);
+  }
+  .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    .hero-cols { grid-template-columns: 1fr; gap: 40px; }
+    .hero-dashboard { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .steps::before { display: none; }
+    .testimonials { grid-template-columns: 1fr; }
+    .calc-layout { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .nav-desktop { display: none !important; }
+    section { padding: 60px 16px; }
+  }
+  @media (max-width: 480px) {
+    .hero-dashboard { grid-template-columns: 1fr 1fr; }
+    .dash-card-value { font-size: 28px; }
+    .steps { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    nav { padding: 0 16px; }
+    .hero { padding: 40px 16px; }
+    .sticky-bar { padding: 8px 14px; }
+    .sticky-btn { font-size: 12px; padding: 10px 12px; }
+  }
+  /* ============ CALC STEP FLOW ============ */
+  .calc-steps-indicator {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 32px; max-width: 680px;
+  }
+  .calc-step-item {
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0.35; transition: opacity 0.3s;
+  }
+  .calc-step-item.active { opacity: 1; }
+  .step-ind-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 17px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text3); transition: all 0.3s;
+  }
+  .calc-step-item.active .step-ind-num {
+    background: rgba(0,229,255,0.12);
+    border-color: var(--accent); color: var(--accent);
+  }
+  .calc-step-item.done .step-ind-num {
+    background: rgba(0,245,155,0.12);
+    border-color: var(--green); color: var(--green);
+  }
+  .calc-step-item.done { opacity: 0.7; }
+  .step-ind-label {
+    font-size: 13px; font-weight: 600; color: var(--text3);
+    transition: color 0.3s;
+  }
+  .calc-step-item.active .step-ind-label { color: var(--text); }
+  .calc-step-arrow { color: var(--text3); font-size: 16px; }
+  .back-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: var(--radius-sm);
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--text2); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.06); }
+  /* Slide animations */
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-32px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .anim-slide-right { animation: slideInRight 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+  .anim-slide-left  { animation: slideInLeft  0.35s cubic-bezier(0.22,1,0.36,1) both; }
+  /* ============ SCIENCE SECTION ============ */
+  .science-grid {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 32px;
+  }
+  .science-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .science-card:hover { border-color: var(--border2); box-shadow: 0 2px 16px rgba(0,0,0,0.15); }
+  .science-card-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 22px; user-select: none;
+  }
+  .science-icon {
+    font-size: 22px; width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg3); border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+  .science-card-title {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    margin-bottom: 2px;
+  }
+  .science-card-sub { font-size: 12px; color: var(--text3); }
+  .science-chevron {
+    margin-left: auto; font-size: 18px; color: var(--text3);
+    transition: transform 0.25s; flex-shrink: 0;
+  }
+  .science-chevron.open { transform: rotate(180deg); color: var(--accent); }
+  .science-body {
+    padding: 0 22px 22px; border-top: 1px solid var(--border);
+    animation: fadeIn 0.2s ease;
+  }
+  .science-text {
+    font-size: 14px; color: var(--text2); line-height: 1.7;
+    margin-top: 16px;
+  }
+  .science-text strong { color: var(--text); }
+  .science-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--accent);
+    background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    margin: 14px 0; line-height: 1.5;
+  }
+  .science-refs {
+    margin-top: 18px; display: flex; flex-direction: column; gap: 8px;
+    padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .ref-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12px; color: var(--text3); line-height: 1.5;
+  }
+  .ref-item em { color: var(--text2); font-style: italic; }
+  .ref-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 1px;
+    background: rgba(0,149,255,0.12); color: var(--accent2);
+    border: 1px solid rgba(0,149,255,0.2);
+    border-radius: 4px; padding: 2px 6px;
+    white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+  }
+  .science-disclaimer {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.12);
+    border-radius: var(--radius-sm); padding: 16px 18px;
+    font-size: 13px; color: var(--text2); line-height: 1.6;
+  }
+  .science-disclaimer svg { flex-shrink: 0; color: var(--accent); margin-top: 2px; }
+  .science-disclaimer strong { color: var(--text); }
+  /* ============ DOTS MENU ============ */
+  .dots-menu-wrap { position: relative; }
+  .dots-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; width: 36px; height: 36px; border-radius: var(--radius-sm);
+    background: var(--card); border: 1px solid var(--border2); cursor: pointer;
+    transition: all 0.2s; padding: 0;
+  }
+  .dots-btn span {
+    display: block; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text2); transition: background 0.2s;
+  }
+  .dots-btn:hover { border-color: var(--accent); }
+  .dots-btn:hover span { background: var(--accent); }
+  .dots-btn[aria-expanded="true"] { border-color: var(--accent); background: rgba(0,229,255,0.08); }
+  .dots-btn[aria-expanded="true"] span { background: var(--accent); }
+  .dots-dropdown {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0;
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 8px;
+    min-width: 200px; z-index: 200;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    animation: fadeUp 0.15s ease;
+  }
+  .dots-dropdown.open { display: block; }
+  .dots-header {
+    font-family: 'Bebas Neue', sans-serif; font-size: 16px;
+    letter-spacing: 1px; color: var(--accent);
+    padding: 6px 12px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+  }
+  .dots-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+    background: none; border: none; cursor: pointer; text-decoration: none;
+    color: var(--text2); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    font-weight: 500; transition: all 0.15s; text-align: left;
+  }
+  .dots-item:hover { background: var(--bg3); color: var(--text); }
+  .dots-item-wa:hover { color: var(--whatsapp); background: rgba(37,211,102,0.08); }
+  .dots-item-str:hover { color: var(--strava); background: rgba(252,76,2,0.08); }
+  .dots-divider { height: 1px; background: var(--border); margin: 6px 0; }
+  .nav-desktop { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav role="navigation" aria-label="Navegação principal">
+  <a href="#" class="nav-logo" aria-label="Pedro Jaloto - Nutri Performance Tech">JALOTO.NUTRI</a>
+  <div class="nav-right">
+    <button data-goto-calc="true" class="nav-link nav-desktop" style="background:none;border:none;cursor:pointer;">Calculadora</button>
+    <a href="#como-funciona" class="nav-link nav-desktop">Método</a>
+    <button data-scroll="metodologia" class="nav-link nav-desktop" style="background:none;border:none;cursor:pointer;">Ciência</button>
+    <button class="nav-btn btn-theme nav-desktop" id="themeBtn" onclick="toggleTheme()" aria-label="Alternar modo claro/escuro">☽</button>
+    <!-- 3-DOT MENU -->
+    <div class="dots-menu-wrap">
+      <button class="dots-btn" id="dotsBtn" onclick="toggleDots()" aria-label="Mais opções" aria-expanded="false" aria-haspopup="true">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="dots-dropdown" id="dotsDropdown" role="menu">
+        <div class="dots-header">Pedro Jaloto</div>
+        <button class="dots-item" data-goto-calc="true" data-close-dots="true" role="menuitem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+          Calculadora
+        </button>
+        <button class="dots-item" data-scroll="metodologia" data-close-dots="true" role="menuitem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Ciência
+        </button>
+        <div class="dots-divider"></div>
+        <a href="https://wa.me/5524981222438?text=vim%20do%20site%20e%20queria%20saber%20mais%20sobre%20sua%20consultoria"
+           class="dots-item dots-item-wa" target="_blank" rel="noopener noreferrer" role="menuitem" aria-label="WhatsApp Pedro Jaloto">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          WhatsApp
+        </a>
+        <a href="https://www.strava.com/athletes/38856570"
+           class="dots-item dots-item-str" target="_blank" rel="noopener noreferrer" role="menuitem" aria-label="Strava Pedro Jaloto">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
+          Strava
+        </a>
+        <div class="dots-divider"></div>
+        <button class="dots-item" onclick="toggleTheme();closeDots()" role="menuitem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+          Alternar tema
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-cols">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="blink">●</span> Performance orientada por dados
+        </div>
+        <h1>
+          NUTRIÇÃO<br>
+          QUE <span class="h1-accent">MOVE</span><br>
+          ATLETAS
+        </h1>
+        <p class="hero-sub">
+          Pedro Jaloto entrega protocolos de eletrólitos baseados em ciência real — sem achismos, sem "genérico funciona pra todo mundo".
+        </p>
+        <div class="hero-ctas">
+          <button data-goto-calc="true" class="btn-primary" aria-label="Acessar calculadora de eletrólitos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+            Calcular eletrólitos por hora
+          </button>
+          <button data-scroll="metodologia" class="btn-secondary" aria-label="Ver base científica da metodologia">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Base científica
+          </button>
+        </div>
+      </div>
+      <!-- LIVE DASHBOARD -->
+      <div class="hero-dashboard" id="heroDash">
+        <div class="dash-card anim-1">
+          <div class="dash-card-label">Sódio / hora</div>
+          <div class="dash-card-value" id="dashNa">—</div>
+          <div class="dash-card-unit">mg/h recomendado</div>
+          <div class="dash-card-bar"><div class="dash-card-bar-fill" id="dashNaBar" style="width:0%"></div></div>
+          <div class="dash-card-tag tag-ok" id="dashNaTag" style="display:none">✓ Faixa segura</div>
+        </div>
+        <div class="dash-card anim-2">
+          <div class="dash-card-label">Líquidos / hora</div>
+          <div class="dash-card-value" id="dashLiq">—</div>
+          <div class="dash-card-unit">ml/h recomendado</div>
+          <div class="dash-card-bar"><div class="dash-card-bar-fill" id="dashLiqBar" style="width:0%"></div></div>
+          <div class="dash-card-tag tag-ok" id="dashLiqTag" style="display:none">✓ Adequado</div>
+        </div>
+        <div class="dash-card anim-3">
+          <div class="dash-card-label">Concentração alvo</div>
+          <div class="dash-card-value" id="dashConc">—</div>
+          <div class="dash-card-unit">mg/L na bebida</div>
+          <div class="dash-card-bar"><div class="dash-card-bar-fill" id="dashConcBar" style="width:0%"></div></div>
+          <div class="dash-card-tag" id="dashConcTag" style="display:none"></div>
+        </div>
+        <div class="dash-card anim-4">
+          <div class="dash-card-label">Duração total</div>
+          <div class="dash-card-value" id="dashDur">—</div>
+          <div class="dash-card-unit">horas de treino</div>
+          <div class="dash-card-bar"><div class="dash-card-bar-fill" id="dashDurBar" style="width:0%"></div></div>
+          <div class="dash-card-tag tag-ok" id="dashDurTag" style="display:none">✓ Plano hora a hora</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALCULADORA ============ -->
+<section id="calculadora">
+  <div class="container">
+    <div class="section-label">Ferramenta</div>
+    <h2 class="section-title">CALCULADORA DE <span class="h1-accent">ELETRÓLITOS</span></h2>
+    <p class="section-sub">Inputs científicos → Protocolo hora a hora. Gratuito. Responsável.</p>
+
+    <!-- STEP INDICATOR -->
+    <div class="calc-steps-indicator" id="calcStepsBar">
+      <div class="calc-step-item active" id="stepInd1">
+        <div class="step-ind-num">1</div>
+        <div class="step-ind-label">Parâmetros</div>
+      </div>
+      <div class="calc-step-arrow">→</div>
+      <div class="calc-step-item" id="stepInd2">
+        <div class="step-ind-num">2</div>
+        <div class="step-ind-label">Resultados</div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: FORM -->
+    <div id="calcFormView">
+      <div class="calc-panel" style="max-width:680px;margin:0 auto;">
+        <div class="panel-title">Parâmetros do atleta</div>
+
+        <!-- DURAÇÃO -->
+        <div class="form-group">
+          <label class="form-label">
+            Duração do treino
+            <span class="tooltip-icon" data-tip="Tempo total de atividade, de 30min a 8h">?</span>
+            <span class="slider-value" id="durVal">3h</span>
+          </label>
+          <div class="slider-wrap">
+            <input type="range" class="custom-slider" id="durSlider" min="0.5" max="8" step="0.5" value="3" oninput="updateDur(this.value)" aria-label="Duração do treino">
+            <div class="slider-labels"><span>30min</span><span>4h</span><span>8h</span></div>
+          </div>
+        </div>
+
+        <!-- TEMPERATURA -->
+        <div class="form-group">
+          <label class="form-label">Temperatura
+            <span class="tooltip-icon" data-tip="Temperatura ambiente impacta a taxa de suor">?</span>
+          </label>
+          <div class="toggle-group" id="tempGroup">
+            <button class="toggle-btn" onclick="setToggle('tempGroup','Frio (<18°C)',this)">❄️ Frio <18°C</button>
+            <button class="toggle-btn active" onclick="setToggle('tempGroup','Moderado (18-28°C)',this)">🌤 Moderado</button>
+            <button class="toggle-btn" onclick="setToggle('tempGroup','Quente (>28°C)',this)">🔥 Quente >28°C</button>
+          </div>
+        </div>
+
+        <!-- UMIDADE -->
+        <div class="form-group">
+          <label class="form-label">
+            Umidade relativa
+            <span class="tooltip-icon" data-tip="Alta umidade reduz evaporação e aumenta percepção de calor">?</span>
+            <span class="slider-value" id="humVal">65%</span>
+          </label>
+          <input type="range" class="custom-slider" id="humSlider" min="20" max="90" step="5" value="65" oninput="updateHum(this.value)" aria-label="Umidade relativa">
+          <div class="slider-labels"><span>20%</span><span>55%</span><span>90%</span></div>
+        </div>
+
+        <!-- MODALIDADE -->
+        <div class="form-group">
+          <label class="form-label">Modalidade</label>
+          <div class="toggle-group" id="modGroup">
+            <button class="toggle-btn" onclick="setToggle('modGroup','MTB',this)">🚵 MTB</button>
+            <button class="toggle-btn active" onclick="setToggle('modGroup','Road',this)">🚴 Road</button>
+            <button class="toggle-btn" onclick="setToggle('modGroup','Run',this)">🏃 Run</button>
+            <button class="toggle-btn" onclick="setToggle('modGroup','Tri',this)">🏊 Tri</button>
+            <button class="toggle-btn" onclick="setToggle('modGroup','Indoor',this)">🏠 Indoor</button>
+          </div>
+        </div>
+
+        <!-- INTENSIDADE -->
+        <div class="form-group">
+          <label class="form-label">Intensidade</label>
+          <div class="toggle-group" id="intGroup">
+            <button class="toggle-btn" onclick="setToggle('intGroup','Leve',this)">Z1-Z2 Leve</button>
+            <button class="toggle-btn active" onclick="setToggle('intGroup','Moderada',this)">Z3-Z4 Moderada</button>
+            <button class="toggle-btn" onclick="setToggle('intGroup','Forte',this)">Z5+ Forte</button>
+          </div>
+        </div>
+
+        <!-- TAXA DE SUOR -->
+        <div class="form-group">
+          <label class="form-label">Taxa de suor
+            <span class="tooltip-icon" data-tip="Quanto você perde em líquidos por hora de atividade intensa">?</span>
+          </label>
+          <div class="radio-group">
+            <label class="radio-option" onclick="setSweatMode('unknown')">
+              <input type="radio" name="sweat" value="unknown" checked> 
+              <div><div class="radio-label">Não sei estimar</div><div class="radio-sublabel">Mini assistente para estimativa</div></div>
+            </label>
+            <label class="radio-option" onclick="setSweatMode('estimate')">
+              <input type="radio" name="sweat" value="estimate">
+              <div><div class="radio-label">Tenho estimativa</div><div class="radio-sublabel">Slider 0,3 – 2,5 L/h</div></div>
+            </label>
+            <label class="radio-option" onclick="setSweatMode('measured')">
+              <input type="radio" name="sweat" value="measured">
+              <div><div class="radio-label">Já medi</div><div class="radio-sublabel">Pesagem pré/pós treino</div></div>
+            </label>
+          </div>
+          <!-- UNKNOWN: Wizard button -->
+          <div id="sweatUnknownUI" class="sub-input">
+            <p style="font-size:13px;color:var(--text2);margin-bottom:10px;">Responda 3 perguntas rápidas para estimar sua taxa.</p>
+            <button class="btn-primary" style="width:100%;justify-content:center;" onclick="openWizard()">
+              🧪 Abrir assistente de estimativa
+            </button>
+            <div id="sweatEstDisplay" style="margin-top:10px;display:none;">
+              <div style="font-size:12px;color:var(--text3);">Estimativa do assistente:</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--accent);font-weight:600;" id="sweatEstVal">—</div>
+            </div>
+          </div>
+          <!-- ESTIMATE: Slider -->
+          <div id="sweatEstimateUI" class="sub-input" style="display:none">
+            <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;">
+              Taxa de suor
+              <span class="slider-value" id="sweatEstVal2">1.0 L/h</span>
+            </label>
+            <input type="range" class="custom-slider" id="sweatEstSlider" min="0.3" max="2.5" step="0.1" value="1.0" oninput="updateSweatEst(this.value)" aria-label="Taxa de suor estimada">
+            <div class="slider-labels"><span>0.3 L/h</span><span>1.4 L/h</span><span>2.5 L/h</span></div>
+          </div>
+          <!-- MEASURED: Weight inputs -->
+          <div id="sweatMeasuredUI" class="sub-input" style="display:none">
+            <div class="inline-inputs">
+              <div>
+                <label>Peso antes (kg)</label>
+                <input type="number" class="num-input" id="preWeight" placeholder="70.0" min="40" max="150" step="0.1">
+              </div>
+              <div>
+                <label>Peso depois (kg)</label>
+                <input type="number" class="num-input" id="postWeight" placeholder="68.5" min="40" max="150" step="0.1">
+              </div>
+              <div>
+                <label>Consumo de líquidos (L)</label>
+                <input type="number" class="num-input" id="fluidConsumed" placeholder="1.0" min="0" max="10" step="0.1">
+              </div>
+              <div>
+                <label>Duração (h)</label>
+                <input type="number" class="num-input" id="measuredDur" placeholder="2.0" min="0.5" max="8" step="0.5">
+              </div>
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:var(--text3);">Taxa calculada: <span style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;" id="measuredRate">—</span></div>
+          </div>
+        </div>
+
+        <!-- CONCENTRAÇÃO DE SÓDIO -->
+        <div class="form-group">
+          <label class="form-label">Concentração de sódio no suor
+            <span class="tooltip-icon" data-tip="Varia muito entre indivíduos: 400–2000 mg/L. Média: ~950 mg/L">?</span>
+          </label>
+          <div class="radio-group">
+            <label class="radio-option" onclick="setSodiumMode('unknown')">
+              <input type="radio" name="sodium" value="unknown" checked>
+              <div><div class="radio-label">Não sei</div><div class="radio-sublabel">Escolher perfil: baixo / médio / alto</div></div>
+            </label>
+            <label class="radio-option" onclick="setSodiumMode('tested')">
+              <input type="radio" name="sodium" value="tested">
+              <div><div class="radio-label">Tenho teste</div><div class="radio-sublabel">Inserir valor em mg/L</div></div>
+            </label>
+          </div>
+          <div id="sodiumUnknownUI" class="sub-input">
+            <label style="font-size:12px;color:var(--text2);margin-bottom:8px;display:block;">Qual melhor descreve você?</label>
+            <div class="toggle-group" id="naProfileGroup">
+              <button class="toggle-btn" onclick="setToggle('naProfileGroup','Baixo (600 mg/L)',this)">Baixo suador de sal</button>
+              <button class="toggle-btn active" onclick="setToggle('naProfileGroup','Médio (950 mg/L)',this)">Médio (padrão)</button>
+              <button class="toggle-btn" onclick="setToggle('naProfileGroup','Alto (1400 mg/L)',this)">Alto — muito sal</button>
+            </div>
+          </div>
+          <div id="sodiumTestedUI" class="sub-input" style="display:none">
+            <label>[Na] no suor (mg/L)</label>
+            <input type="number" class="num-input" id="sodiumDirect" placeholder="950" min="200" max="2500" value="950">
+          </div>
+        </div>
+
+        <!-- ESTRATÉGIA -->
+        <div class="form-group">
+          <label class="form-label">Estratégia preferida</label>
+          <div class="toggle-group" id="stratGroup">
+            <button class="toggle-btn" onclick="setToggle('stratGroup','Isotônico',this)">💧 Isotônico</button>
+            <button class="toggle-btn active" onclick="setToggle('stratGroup','Cápsulas de sal',this)">💊 Cápsulas</button>
+            <button class="toggle-btn" onclick="setToggle('stratGroup','Água + mix',this)">🧂 Água + mix</button>
+          </div>
+        </div>
+
+        <!-- LIMITE DE LÍQUIDOS -->
+        <div class="form-group">
+          <label class="form-label" style="cursor:pointer;" onclick="toggleFluidLimit()">
+            <span>Limite pessoal de líquidos</span>
+            <span style="font-size:11px;color:var(--text3);margin-left:auto;">opcional ▾</span>
+          </label>
+          <div id="fluidLimitUI" style="display:none;" class="sub-input">
+            <label>Máximo que consigo beber (ml/h)</label>
+            <input type="number" class="num-input" id="fluidLimit" placeholder="600" min="100" max="1500">
+          </div>
+        </div>
+
+        <button class="calc-btn" onclick="calculate()" aria-label="Calcular protocolo de eletrólitos">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Calcular protocolo
+        </button>
+      </div><!-- /calc-panel -->
+    </div><!-- /calcFormView -->
+
+    <!-- VIEW 2: RESULTS (hidden until calculate) -->
+    <div id="calcResultsView" style="display:none;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap;">
+        <button class="back-btn" onclick="goBackToForm()" aria-label="Voltar para o formulário">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Refazer cálculo
+        </button>
+        <div style="font-size:13px;color:var(--text3);font-family:'JetBrains Mono',monospace;" id="resultsSummaryLine"></div>
+      </div>
+      <div id="resultsPanel"></div>
+    </div>
+
+    <!-- CALC SOCIAL BTNS - removed, now only at bottom -->
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="how-section" id="como-funciona">
+  <div class="container">
+    <div class="section-label">Metodologia</div>
+    <h2 class="section-title">DO DADO AO <span class="h1-accent">DESEMPENHO</span></h2>
+    <p class="section-sub">Um processo de 4 etapas que transforma sua bioquímica em protocolo de campo.</p>
+    <div class="steps">
+      <div class="step anim-1" data-aos>
+        <div class="step-num">01</div>
+        <h3>Avaliação individual</h3>
+        <p>Análise da sua taxa de suor, histórico de cãibras, tolerância gástrica e metas de prova.</p>
+      </div>
+      <div class="step anim-2" data-aos>
+        <div class="step-num">02</div>
+        <h3>Plano personalizado</h3>
+        <p>Protocolo hora a hora com sódio, líquidos e estratégia de produto — sem genérico.</p>
+      </div>
+      <div class="step anim-3" data-aos>
+        <div class="step-num">03</div>
+        <h3>Teste em treino</h3>
+        <p>Você executa, coleta dados de campo e retorna feedback para ajuste fino.</p>
+      </div>
+      <div class="step anim-4" data-aos>
+        <div class="step-num">04</div>
+        <h3>Prova com confiança</h3>
+        <p>Protocolo validado, sem surpresas GI, sem cãibra no km 35, sem dúvida no bolso.</p>
+      </div>
+    </div>
+
+    <!-- TESTIMONIALS -->
+    <div style="margin-top:56px;">
+      <div class="section-label">Log de performance</div>
+      <h2 class="section-title" style="margin-bottom:8px;">O QUE DIZEM <span class="h1-accent">OS DADOS</span></h2>
+      <p class="section-sub">Relatos reais, em linguagem de atleta.</p>
+      <div class="testimonials">
+        <div class="testi-card" data-aos>
+          <div class="testi-header">
+            <div class="testi-avatar">RC</div>
+            <div>
+              <div class="testi-name">Rodrigo C.</div>
+              <div class="testi-meta">MTB 📍 RJ · PR 3h42 XCO</div>
+            </div>
+          </div>
+          <div class="testi-log">SESSION_ID #2411 · Na: 980mg/h · Liq: 680ml/h</div>
+          <p class="testi-text">"Antes eu terminava a maratona XCO destruído e com cãibra no final. Com o protocolo do Pedro, cruzei a linha sem sintoma nenhum — e ainda aceleerei nos últimos 20min."</p>
+        </div>
+        <div class="testi-card" data-aos>
+          <div class="testi-header">
+            <div class="testi-avatar">LA</div>
+            <div>
+              <div class="testi-name">Letícia A.</div>
+              <div class="testi-meta">Run 📍 SP · Meia Maratona 1h51</div>
+            </div>
+          </div>
+          <div class="testi-log">SESSION_ID #1837 · Na: 650mg/h · Liq: 500ml/h</div>
+          <p class="testi-text">"Descobri que minha taxa de suor era muito maior que a média. O plano específico pra mim foi a virada de chave. Nunca mais tive mal-estar no km 18."</p>
+        </div>
+        <div class="testi-card" data-aos>
+          <div class="testi-header">
+            <div class="testi-avatar">FN</div>
+            <div>
+              <div class="testi-name">Felipe N.</div>
+              <div class="testi-meta">Triathlon 📍 MG · Half Ironman 4h58</div>
+            </div>
+          </div>
+          <div class="testi-log">SESSION_ID #3042 · Na: 1100mg/h · Liq: 750ml/h</div>
+          <p class="testi-text">"No calor de 35°C do Tri das Gerais, segui o protocolo do Pedro à risca. Fui o único do meu grupo de treino que não parou na corrida. Dados salvam."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METODOLOGIA CIENTÍFICA ============ -->
+<section id="metodologia" style="background:var(--bg);scroll-margin-top:68px;">
+  <div class="container">
+    <div class="section-label">Evidência científica</div>
+    <h2 class="section-title">A CIÊNCIA <span class="h1-accent">POR TRÁS</span></h2>
+    <p class="section-sub">Cada parâmetro da calculadora é sustentado por literatura revisada por pares. Transparência total — porque dados sem contexto são ruído.</p>
+
+    <!-- PILLARS -->
+    <div class="science-grid" data-aos>
+      <!-- PILLAR 1 -->
+      <div class="science-card" onclick="toggleScience('s1')">
+        <div class="science-card-header">
+          <div class="science-icon">💧</div>
+          <div>
+            <div class="science-card-title">Taxa de Suor & Balanço Hídrico</div>
+            <div class="science-card-sub">Variabilidade individual e impacto da temperatura</div>
+          </div>
+          <div class="science-chevron" id="chev-s1">▾</div>
+        </div>
+        <div class="science-body" id="s1" style="display:none">
+          <p class="science-text">A taxa de suor em atletas de endurance varia amplamente — tipicamente entre <strong>0,5 e 2,5 L/h</strong> — sendo influenciada pela intensidade do exercício, temperatura ambiente, umidade relativa e aclimatação térmica. A exposição ao calor pode aumentar a taxa de suor em até 2× comparado a ambientes frios.</p>
+          <p class="science-text">O modelo utilizado na calculadora aplica multiplicadores baseados nas faixas reportadas para cada condição ambiental e intensidade, alinhados com as recomendações do American College of Sports Medicine (ACSM).</p>
+          <div class="science-refs">
+            <div class="ref-item">
+              <span class="ref-badge">REF 01</span>
+              <span>Sawka et al. (2007). <em>Exercise and Fluid Replacement.</em> Medicine & Science in Sports & Exercise, 39(2), 377–390. ACSM Position Stand.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 02</span>
+              <span>Maughan & Shirreffs (2010). <em>Dehydration and rehydration in competative sport.</em> Scandinavian Journal of Medicine & Science in Sports, 20(s3), 40–47.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PILLAR 2 -->
+      <div class="science-card" onclick="toggleScience('s2')">
+        <div class="science-card-header">
+          <div class="science-icon">🧂</div>
+          <div>
+            <div class="science-card-title">Concentração de Sódio no Suor</div>
+            <div class="science-card-sub">Por que não existe "dose padrão" para todo mundo</div>
+          </div>
+          <div class="science-chevron" id="chev-s2">▾</div>
+        </div>
+        <div class="science-body" id="s2" style="display:none">
+          <p class="science-text">A concentração de sódio no suor ([Na⁺]) é altamente individual, variando de <strong>~200 a 2.000 mg/L</strong>, com média populacional em torno de 900–1.000 mg/L. Essa variabilidade é, em grande parte, determinada geneticamente, mas também pode ser modulada pela aclimatação ao calor e pelo estado de treinamento.</p>
+          <p class="science-text">Protocolos genéricos que ignoram essa variabilidade podem subestimar em 3× a necessidade real de sódio de um "salgador alto" ou sobrecarregar desnecessariamente um atleta com baixa concentração sérica. A calculadora usa três perfis (baixo: 600 mg/L; médio: 950 mg/L; alto: 1.400 mg/L) derivados de distribuições reportadas na literatura.</p>
+          <div class="science-refs">
+            <div class="ref-item">
+              <span class="ref-badge">REF 03</span>
+              <span>Patterson & Bhave (1988). <em>Sweat chloride concentrations in health and disease.</em> Clinical Chemistry, 34(7), 1370–1374.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 04</span>
+              <span>Stofan et al. (2005). <em>Sweat and sodium losses in NCAA football players.</em> International Journal of Sport Nutrition & Exercise Metabolism, 15(6), 641–652.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 05</span>
+              <span>Baker et al. (2009). <em>Acute effects of ingesting caffeine and a high-carbohydrate electrolyte solution on exercise performance.</em> International Journal of Sport Nutrition & Exercise Metabolism, 19, 597–616.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PILLAR 3 -->
+      <div class="science-card" onclick="toggleScience('s3')">
+        <div class="science-card-header">
+          <div class="science-icon">⚖️</div>
+          <div>
+            <div class="science-card-title">Modelo de Reposição Parcial (50–90%)</div>
+            <div class="science-card-sub">Por que não repor 100% da perda</div>
+          </div>
+          <div class="science-chevron" id="chev-s3">▾</div>
+        </div>
+        <div class="science-body" id="s3" style="display:none">
+          <p class="science-text">Repor 100% da perda de sódio e fluidos durante o exercício não é a estratégia mais segura nem a mais eficaz. O modelo "beba quando tiver sede" (ad libitum) e a reposição parcial planejada são atualmente preferidos ao modelo de reposição total, que está associado a maior risco de <strong>hiponatremia por hiperidratação</strong>.</p>
+          <p class="science-text">A calculadora oferece três níveis: <strong>Conservador (50%)</strong> — adequado para iniciantes ou eventos mais curtos; <strong>Moderado (70%)</strong> — recomendado para a maioria dos atletas em condições típicas; <strong>Agressivo (90%)</strong> — para atletas experientes em eventos longos com calor intenso e suor alto confirmado por medição.</p>
+          <div class="science-refs">
+            <div class="ref-item">
+              <span class="ref-badge">REF 06</span>
+              <span>Noakes et al. (2005). <em>Hyponatremia in exercise — a methodological review.</em> Journal of Sports Sciences, 23(7), 683–694.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 07</span>
+              <span>Casa et al. (2019). <em>National Athletic Trainers' Association Position Statement: Fluid Replacement for the Physically Active.</em> Journal of Athletic Training, 54(7), 771–780.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PILLAR 4 -->
+      <div class="science-card" onclick="toggleScience('s4')">
+        <div class="science-card-header">
+          <div class="science-icon">⚡</div>
+          <div>
+            <div class="science-card-title">Hiponatremia & Risco GI</div>
+            <div class="science-card-sub">Quando os alertas da calculadora ativam</div>
+          </div>
+          <div class="science-chevron" id="chev-s4">▾</div>
+        </div>
+        <div class="science-body" id="s4" style="display:none">
+          <p class="science-text"><strong>Hiponatremia</strong> (sódio sérico &lt;135 mmol/L) é a complicação médica mais comum em provas de longa duração. O mecanismo primário é a ingestão excessiva de líquidos hipotônicos, que dilui o [Na⁺] plasmático. A calculadora sinaliza risco quando o volume de fluido supera 900 ml/h combinado com menos de 400 mg/h de sódio — limiar baseado em estudos de incidência em Ironman e ultras.</p>
+          <p class="science-text"><strong>Risco GI</strong> ocorre quando a concentração da bebida ultrapassa ~1.500–1.800 mg/L de sódio, pois soluções muito hipertônicas retardam o esvaziamento gástrico, aumentando distensão, náusea e diarreia durante o exercício de alta intensidade.</p>
+          <div class="science-refs">
+            <div class="ref-item">
+              <span class="ref-badge">REF 08</span>
+              <span>Speedy et al. (2001). <em>Hyponatremia in ultradistance triathletes.</em> Medicine & Science in Sports & Exercise, 31(6), 809–815.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 09</span>
+              <span>Costa et al. (2017). <em>Gastrointestinal complaints during exercise: prevalence, etiology, and nutritional recommendations.</em> Sports Medicine, 47(8), 1447–1460.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 10</span>
+              <span>Murray (1987). <em>The effects of consuming carbohydrate-electrolyte beverages on gastric emptying and fluid absorption during and after exercise.</em> Sports Medicine, 4(5), 322–351.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PILLAR 5 -->
+      <div class="science-card" onclick="toggleScience('s5')">
+        <div class="science-card-header">
+          <div class="science-icon">🌡️</div>
+          <div>
+            <div class="science-card-title">Calor, Umidade & Termorregulação</div>
+            <div class="science-card-sub">Por que o ambiente muda tudo no protocolo</div>
+          </div>
+          <div class="science-chevron" id="chev-s5">▾</div>
+        </div>
+        <div class="science-body" id="s5" style="display:none">
+          <p class="science-text">O suor é o principal mecanismo de dissipação de calor durante o exercício. Em ambientes quentes e úmidos, a evaporação do suor é prejudicada pela alta pressão de vapor d'água no ar, aumentando a carga térmica e estimulando ainda mais a produção de suor — criando um ciclo de maior perda de fluidos e eletrólitos.</p>
+          <p class="science-text">Estudos mostram que umidade acima de 70% em temperaturas &gt;28°C pode aumentar a taxa de suor em <strong>20–40%</strong> em comparação com ambientes secos na mesma temperatura. A calculadora aplica esse multiplicador quando temperatura quente e umidade alta são selecionadas simultaneamente, e ativa um alerta de monitoramento de hipertermia.</p>
+          <div class="science-refs">
+            <div class="ref-item">
+              <span class="ref-badge">REF 11</span>
+              <span>Cheung & McLellan (1998). <em>Heat acclimation, aerobic fitness, and hydration effects on tolerance during uncompensable heat stress.</em> Journal of Applied Physiology, 84(5), 1731–1739.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 12</span>
+              <span>Périard et al. (2021). <em>Exercise under heat stress: thermoregulation, hydration, performance implications and the role of nutrition.</em> Sports Medicine, 51, 1–21.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PILLAR 6 -->
+      <div class="science-card" onclick="toggleScience('s6')">
+        <div class="science-card-header">
+          <div class="science-icon">🔬</div>
+          <div>
+            <div class="science-card-title">Cálculo de Taxa de Suor por Pesagem</div>
+            <div class="science-card-sub">O método padrão-ouro para individualização</div>
+          </div>
+          <div class="science-chevron" id="chev-s6">▾</div>
+        </div>
+        <div class="science-body" id="s6" style="display:none">
+          <p class="science-text">A fórmula utilizada na calculadora para calcular taxa de suor a partir de pesagem é o método padrão-ouro descrito pela literatura:</p>
+          <div class="science-formula">
+            Taxa de Suor (L/h) = [ (Massa pré − Massa pós) + Volume ingerido ] ÷ Duração
+          </div>
+          <p class="science-text">Cada grama de diferença de massa corporal representa aproximadamente <strong>1 mL de fluido perdido</strong>. A inclusão do volume ingerido corrige o viés do método, que sem essa correção subestimaria a perda real. Este protocolo é amplamente usado em pesquisas de fisiologia do exercício e na prática clínica esportiva.</p>
+          <div class="science-refs">
+            <div class="ref-item">
+              <span class="ref-badge">REF 13</span>
+              <span>Armstrong (2007). <em>Assessing hydration status: the elusive gold standard.</em> Journal of the American College of Nutrition, 26(sup5), 575S–584S.</span>
+            </div>
+            <div class="ref-item">
+              <span class="ref-badge">REF 14</span>
+              <span>Shirreffs (2003). <em>Markers of hydration status.</em> European Journal of Clinical Nutrition, 57(s2), S6–S9.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCLAIMER SCIENCE -->
+    <div class="science-disclaimer" data-aos>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div>
+        <strong>Transparência metodológica:</strong> Os modelos desta calculadora são simplificações educacionais baseadas nas referências acima. A individualização real — especialmente para atletas de elite ou com condições médicas específicas — exige avaliação presencial com profissional habilitado. Esta ferramenta não substitui consulta nutricional.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="cta-final" id="contato">
+  <div class="cta-final-bg"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="section-label" style="text-align:center;">Pronto para evoluir?</div>
+    <h2>TRANSFORME <span class="h1-accent">DADOS<br>EM RESULTADOS</span></h2>
+    <p>Pedro Jaloto atende atletas de endurance que levam a sério cada treino — e cada prova. Vamos montar o seu protocolo.</p>
+    <div class="cta-final-btns">
+      <a href="https://wa.me/5524981222438?text=vim%20do%20site%20e%20queria%20saber%20mais%20sobre%20sua%20consultoria"
+         class="cta-big cta-big-wa" aria-label="Iniciar conversa no WhatsApp com Pedro Jaloto">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Falar no WhatsApp
+      </a>
+      <a href="https://www.strava.com/athletes/38856570"
+         class="cta-big cta-big-str" target="_blank" rel="noopener noreferrer" aria-label="Ver Pedro Jaloto no Strava">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>
+        Ver no Strava
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div style="margin-bottom:8px;">
+    © 2025 Pedro Jaloto · Nutrição de Performance
+  </div>
+  <div style="color:var(--text3);">
+    Esta calculadora é educacional. Sempre consulte um profissional de saúde habilitado.
+  </div>
+</footer>
+</main>
+
+<!-- WIZARD MODAL below -->
+<div class="modal-overlay" id="wizardModal" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+  <div class="modal">
+    <button class="modal-close" onclick="closeWizard()" aria-label="Fechar assistente">✕</button>
+    <div class="modal-title" id="wizardTitle">Assistente de Taxa de Suor</div>
+    <div class="modal-step" id="wizardStep">Pergunta 1 de 3</div>
+
+    <!-- Q1 -->
+    <div id="wq1">
+      <div class="wizard-q">Como você se sente depois de treinos intensos?</div>
+      <div class="wizard-opts">
+        <button class="wizard-opt" onclick="setWizard(1,'A')">Pouco suado, roupa seca no final</button>
+        <button class="wizard-opt" onclick="setWizard(1,'B')">Suado moderado, roupa úmida</button>
+        <button class="wizard-opt" onclick="setWizard(1,'C')">Muito suado, roupa encharcada</button>
+        <button class="wizard-opt" onclick="setWizard(1,'D')">Absurdamente suado, piso molhado</button>
+      </div>
+    </div>
+    <!-- Q2 -->
+    <div id="wq2" style="display:none">
+      <div class="wizard-q">Em que tipo de ambiente você treina mais?</div>
+      <div class="wizard-opts">
+        <button class="wizard-opt" onclick="setWizard(2,'A')">Frio (Sul do BR, altitude, indoor AC)</button>
+        <button class="wizard-opt" onclick="setWizard(2,'B')">Temperado (SP, MG, tarde amena)</button>
+        <button class="wizard-opt" onclick="setWizard(2,'C')">Quente e seco (planalto central)</button>
+        <button class="wizard-opt" onclick="setWizard(2,'D')">Quente e úmido (litoral, RJ, BA)</button>
+      </div>
+    </div>
+    <!-- Q3 -->
+    <div id="wq3" style="display:none">
+      <div class="wizard-q">Qual é sua intensidade típica de treino?</div>
+      <div class="wizard-opts">
+        <button class="wizard-opt" onclick="setWizard(3,'A')">Leve — regenerativo, base Z1</button>
+        <button class="wizard-opt" onclick="setWizard(3,'B')">Moderado — Z2/Z3, longo ritmo</button>
+        <button class="wizard-opt" onclick="setWizard(3,'C')">Forte — intervalos, Z4/Z5</button>
+        <button class="wizard-opt" onclick="setWizard(3,'D')">Muito forte — corrida, tri, ultra</button>
+      </div>
+    </div>
+    <!-- RESULT -->
+    <div id="wResult" style="display:none">
+      <div class="wizard-result">
+        <div style="font-size:13px;color:var(--text3);margin-bottom:6px;">Estimativa de taxa de suor</div>
+        <div class="wizard-result-val" id="wizardResultVal">—</div>
+        <div class="wizard-result-label">L/hora (aproximado)</div>
+        <p style="font-size:12px;color:var(--text3);margin-top:12px;max-width:320px;margin-left:auto;margin-right:auto;">Esta é uma estimativa educacional. Para maior precisão, use a opção "Já medi" (pesagem pré/pós).</p>
+      </div>
+      <button class="calc-btn" onclick="applyWizard()">✓ Usar esta estimativa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let state = {
+  dur: 3,
+  temp: 'Moderado (18-28°C)',
+  hum: 65,
+  mod: 'Road',
+  intensity: 'Moderada',
+  sweatMode: 'unknown',
+  sweatRate: null, // L/h
+  sodiumMode: 'unknown',
+  naProfile: 'Médio (950 mg/L)',
+  sodiumDirect: 950,
+  strategy: 'Cápsulas de sal',
+  fluidLimit: null,
+};
+let wizardAnswers = {};
+let wizardStep = 0;
+let calcResults = null;
+
+// ============ THEME ============
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = isDark ? '☀' : '☽';
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const offset = 68; // navbar height
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: 'smooth' });
+}
+
+// ============ GO TO CALCULADORA (scroll + ensure form is visible) ============
+function goToCalculadora() {
+  // Make sure form view is shown (not results)
+  const formView = document.getElementById('calcFormView');
+  const resultsView = document.getElementById('calcResultsView');
+  if (formView) formView.style.display = 'block';
+  if (resultsView) resultsView.style.display = 'none';
+  // Reset step indicator
+  const s1 = document.getElementById('stepInd1');
+  const s2 = document.getElementById('stepInd2');
+  if (s1) { s1.classList.add('active'); s1.classList.remove('done'); }
+  if (s2) s2.classList.remove('active');
+  // Scroll
+  const section = document.getElementById('calculadora');
+  if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============ TOGGLE SCIENCE ACCORDION ============
+function toggleScience(id) {
+  const body = document.getElementById(id);
+  const chev = document.getElementById('chev-' + id);
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (chev) chev.classList.toggle('open', !isOpen);
+}
+
+// ============ DOTS MENU ============
+function toggleDots() {
+  const dropdown = document.getElementById('dotsDropdown');
+  const btn = document.getElementById('dotsBtn');
+  const isOpen = dropdown.classList.toggle('open');
+  btn.setAttribute('aria-expanded', isOpen);
+}
+function closeDots() {
+  document.getElementById('dotsDropdown').classList.remove('open');
+  document.getElementById('dotsBtn').setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.dots-menu-wrap');
+  if (wrap && !wrap.contains(e.target)) closeDots();
+});
+
+// ============ FORM CONTROLS ============
+function updateDur(v) {
+  state.dur = parseFloat(v);
+  document.getElementById('durVal').textContent = v < 1 ? `${Math.round(v*60)}min` : `${v}h`;
+  fillSliderTrack('durSlider', (v-0.5)/(8-0.5));
+}
+function updateHum(v) {
+  state.hum = parseInt(v);
+  document.getElementById('humVal').textContent = v + '%';
+  fillSliderTrack('humSlider', (v-20)/(90-20));
+}
+function fillSliderTrack(id, ratio) {
+  const s = document.getElementById(id);
+  const pct = Math.round(ratio * 100);
+  s.style.background = `linear-gradient(90deg, var(--accent2) 0%, var(--accent) ${pct}%, var(--bg3) ${pct}%)`;
+}
+function setToggle(groupId, value, btn) {
+  document.querySelectorAll(`#${groupId} .toggle-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (groupId === 'tempGroup') state.temp = value;
+  if (groupId === 'modGroup') state.mod = value;
+  if (groupId === 'intGroup') state.intensity = value;
+  if (groupId === 'stratGroup') state.strategy = value;
+  if (groupId === 'naProfileGroup') state.naProfile = value;
+}
+function setSweatMode(mode) {
+  state.sweatMode = mode;
+  document.getElementById('sweatUnknownUI').style.display = mode === 'unknown' ? 'block' : 'none';
+  document.getElementById('sweatEstimateUI').style.display = mode === 'estimate' ? 'block' : 'none';
+  document.getElementById('sweatMeasuredUI').style.display = mode === 'measured' ? 'block' : 'none';
+  // Update radio visual
+  document.querySelectorAll('[name="sweat"]').forEach(r => {
+    r.closest('.radio-option').classList.toggle('selected', r.value === mode);
+  });
+}
+function updateSweatEst(v) {
+  state.sweatRate = parseFloat(v);
+  document.getElementById('sweatEstVal2').textContent = parseFloat(v).toFixed(1) + ' L/h';
+  fillSliderTrack('sweatEstSlider', (v-0.3)/(2.5-0.3));
+}
+function setSodiumMode(mode) {
+  state.sodiumMode = mode;
+  document.getElementById('sodiumUnknownUI').style.display = mode === 'unknown' ? 'block' : 'none';
+  document.getElementById('sodiumTestedUI').style.display = mode === 'tested' ? 'block' : 'none';
+  document.querySelectorAll('[name="sodium"]').forEach(r => {
+    r.closest('.radio-option').classList.toggle('selected', r.value === mode);
+  });
+}
+function toggleFluidLimit() {
+  const ui = document.getElementById('fluidLimitUI');
+  ui.style.display = ui.style.display === 'none' ? 'block' : 'none';
+}
+
+// ============ MEASURED RATE CALC ============
+function calcMeasuredRate() {
+  const pre = parseFloat(document.getElementById('preWeight').value);
+  const post = parseFloat(document.getElementById('postWeight').value);
+  const fluid = parseFloat(document.getElementById('fluidConsumed').value) || 0;
+  const dur = parseFloat(document.getElementById('measuredDur').value);
+  const el = document.getElementById('measuredRate');
+  if (pre && post && dur) {
+    const sweat = (pre - post + fluid);
+    const rate = sweat / dur;
+    state.sweatRate = Math.max(0.1, rate);
+    el.textContent = state.sweatRate.toFixed(2) + ' L/h';
+  } else {
+    el.textContent = '—';
+  }
+}
+['preWeight','postWeight','fluidConsumed','measuredDur'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', calcMeasuredRate);
+});
+
+// ============ WIZARD ============
+function openWizard() {
+  wizardAnswers = {};
+  wizardStep = 0;
+  document.getElementById('wq1').style.display = 'block';
+  document.getElementById('wq2').style.display = 'none';
+  document.getElementById('wq3').style.display = 'none';
+  document.getElementById('wResult').style.display = 'none';
+  document.getElementById('wizardStep').textContent = 'Pergunta 1 de 3';
+  document.getElementById('wizardModal').classList.add('open');
+  document.querySelectorAll('.wizard-opt').forEach(b => b.classList.remove('selected'));
+}
+function closeWizard() {
+  document.getElementById('wizardModal').classList.remove('open');
+}
+function setWizard(q, ans) {
+  wizardAnswers[q] = ans;
+  document.querySelectorAll(`#wq${q} .wizard-opt`).forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+  setTimeout(() => {
+    if (q === 1) {
+      document.getElementById('wq1').style.display = 'none';
+      document.getElementById('wq2').style.display = 'block';
+      document.getElementById('wizardStep').textContent = 'Pergunta 2 de 3';
+    } else if (q === 2) {
+      document.getElementById('wq2').style.display = 'none';
+      document.getElementById('wq3').style.display = 'block';
+      document.getElementById('wizardStep').textContent = 'Pergunta 3 de 3';
+    } else {
+      showWizardResult();
+    }
+  }, 280);
+}
+function showWizardResult() {
+  // Estimate based on answers
+  const sweatMap = { A: 0.5, B: 0.9, C: 1.4, D: 2.0 };
+  const envMap = { A: 0.8, B: 1.0, C: 1.2, D: 1.3 };
+  const intMap = { A: 0.7, B: 1.0, C: 1.2, D: 1.4 };
+  const base = sweatMap[wizardAnswers[1]] || 1.0;
+  const envF = envMap[wizardAnswers[2]] || 1.0;
+  const intF = intMap[wizardAnswers[3]] || 1.0;
+  const est = Math.min(2.5, Math.max(0.3, base * ((envF + intF) / 2)));
+  const estRounded = Math.round(est * 10) / 10;
+  document.getElementById('wizardResultVal').textContent = estRounded.toFixed(1);
+  document.getElementById('wq3').style.display = 'none';
+  document.getElementById('wResult').style.display = 'block';
+  document.getElementById('wizardStep').textContent = 'Resultado';
+  state.sweatRate = estRounded;
+}
+function applyWizard() {
+  closeWizard();
+  document.getElementById('sweatEstDisplay').style.display = 'block';
+  document.getElementById('sweatEstVal').textContent = state.sweatRate.toFixed(1) + ' L/h';
+}
+
+// ============ CORE CALCULATION ============
+function getSodiumConc() {
+  if (state.sodiumMode === 'tested') {
+    return parseFloat(document.getElementById('sodiumDirect').value) || 950;
+  }
+  const map = { 'Baixo (600 mg/L)': 600, 'Médio (950 mg/L)': 950, 'Alto (1400 mg/L)': 1400 };
+  return map[state.naProfile] || 950;
+}
+function getSweatRate() {
+  if (state.sweatMode === 'measured' || state.sweatMode === 'estimate') {
+    return state.sweatRate || 1.0;
+  }
+  return state.sweatRate || estimateSweatRate();
+}
+function estimateSweatRate() {
+  let base = 1.0;
+  const tempMap = { 'Frio (<18°C)': 0.7, 'Moderado (18-28°C)': 1.0, 'Quente (>28°C)': 1.4 };
+  const intMap = { 'Leve': 0.7, 'Moderada': 1.0, 'Forte': 1.3 };
+  const humF = 1 + (state.hum - 50) / 200;
+  return base * (tempMap[state.temp] || 1) * (intMap[state.intensity] || 1) * humF;
+}
+function calcElectrolytes(params) {
+  const { dur, sweat, naSodium, limit } = params;
+  const lossPerHour = sweat * naSodium; // mg/h total loss
+  const conserv = lossPerHour * 0.50;
+  const moderate = lossPerHour * 0.70;
+  const aggressive = lossPerHour * 0.90;
+  const rec_na = moderate;
+  // Fluid
+  let fluidRec = sweat * 0.75 * 1000; // 75% of sweat, ml/h
+  if (limit && fluidRec > limit) fluidRec = limit;
+  const fluidMin = sweat * 0.60 * 1000;
+  const fluidMax = Math.min(sweat * 0.90 * 1000, 1000);
+  // Concentration
+  const concRec = rec_na / (fluidRec / 1000); // mg/L
+  // Hourly plan
+  const hours = [];
+  const totalHours = Math.ceil(dur);
+  for (let h = 1; h <= totalHours; h++) {
+    const isLast = h === totalHours;
+    const frac = isLast ? (dur - (totalHours - 1)) : 1;
+    hours.push({
+      hour: h,
+      na: Math.round(rec_na * frac),
+      fluid: Math.round(fluidRec * frac),
+      conc: Math.round(concRec),
+      frac,
+    });
+  }
+  // Alerts
+  const alerts = [];
+  if (fluidRec > 900 && rec_na < 400) {
+    alerts.push({ type: 'danger', title: 'Risco de Hiponatremia', msg: 'Volume alto de líquidos com pouco sódio pode diluir o [Na] sérico. Considere aumentar o sódio ou reduzir fluidos.' });
+  }
+  if (concRec > 1500) {
+    alerts.push({ type: 'warn', title: 'Risco GI', msg: 'Concentração > 1500 mg/L pode causar desconforto gastrointestinal. Considere dividir em doses menores.' });
+  }
+  if (state.temp === 'Quente (>28°C)' && state.hum > 70) {
+    alerts.push({ type: 'warn', title: 'Ajuste para calor+umidade', msg: 'Condições extremas de calor e umidade: monitore sinais de hipertermia e aumente frequência de ingestão.' });
+  }
+  if (alerts.length === 0) {
+    alerts.push({ type: 'ok', title: 'Protocolo dentro da faixa segura', msg: 'Sódio, fluidos e concentração estão em faixas fisiologicamente adequadas para o contexto informado.' });
+  }
+  return {
+    rec_na: Math.round(rec_na),
+    conserv: Math.round(conserv),
+    aggressive: Math.round(aggressive),
+    fluidRec: Math.round(fluidRec),
+    fluidMin: Math.round(fluidMin),
+    fluidMax: Math.round(fluidMax),
+    concRec: Math.round(concRec),
+    lossPerHour: Math.round(lossPerHour),
+    sweat,
+    hours,
+    alerts,
+  };
+}
+function calculate() {
+  const sweat = getSweatRate();
+  const naSodium = getSodiumConc();
+  const limit = parseFloat(document.getElementById('fluidLimit').value) || null;
+  const res = calcElectrolytes({ dur: state.dur, sweat, naSodium, limit });
+  calcResults = res;
+
+  // Build summary line
+  const summaryLine = `${state.dur}h · ${state.temp.split('(')[0].trim()} · ${state.intensity} · ${state.mod} · suor ~${sweat.toFixed(1)} L/h`;
+  document.getElementById('resultsSummaryLine').textContent = summaryLine;
+
+  renderResults(res);
+  updateDashboard(res);
+
+  // Transition: hide form, show results
+  const formView = document.getElementById('calcFormView');
+  const resultsView = document.getElementById('calcResultsView');
+
+  formView.style.display = 'none';
+  resultsView.style.display = 'block';
+  resultsView.classList.remove('anim-slide-left');
+  void resultsView.offsetWidth; // reflow
+  resultsView.classList.add('anim-slide-right');
+
+  // Update step indicator
+  document.getElementById('stepInd1').classList.remove('active');
+  document.getElementById('stepInd1').classList.add('done');
+  document.getElementById('stepInd2').classList.add('active');
+
+  // Scroll to top of calculator section
+  document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function goBackToForm() {
+  const formView = document.getElementById('calcFormView');
+  const resultsView = document.getElementById('calcResultsView');
+
+  resultsView.style.display = 'none';
+  formView.style.display = 'block';
+  formView.classList.remove('anim-slide-right');
+  void formView.offsetWidth;
+  formView.classList.add('anim-slide-left');
+
+  // Reset step indicator
+  document.getElementById('stepInd1').classList.add('active');
+  document.getElementById('stepInd1').classList.remove('done');
+  document.getElementById('stepInd2').classList.remove('active');
+
+  document.getElementById('calculadora').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============ RENDER RESULTS ============
+function renderResults(res) {
+  const panel = document.getElementById('resultsPanel');
+  const alertsHTML = res.alerts.map(a => `
+    <div class="alert-box alert-${a.type}">
+      <div class="alert-icon">${a.type === 'ok' ? '✓' : a.type === 'warn' ? '⚠' : '⛔'}</div>
+      <div class="alert-text"><strong>${a.title}</strong>${a.msg}</div>
+    </div>
+  `).join('');
+  const hoursHTML = res.hours.map(h => `
+    <tr>
+      <td><span class="hour-badge">H${h.hour}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${h.na} mg</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--accent2)">${h.fluid} ml</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:var(--text2)">${h.conc} mg/L</td>
+    </tr>
+  `).join('');
+  // Chart bars
+  const maxLoss = Math.max(...res.hours.map(h => h.frac * res.lossPerHour));
+  const chartHTML = res.hours.map(h => {
+    const lossH = Math.round(h.frac * res.lossPerHour);
+    const lossPct = Math.round((lossH / maxLoss) * 90);
+    const intakePct = Math.round((h.na / maxLoss) * 90);
+    return `
+      <div class="chart-bar-group" title="H${h.hour}: Perda ${lossH}mg / Ingestão ${h.na}mg">
+        <div class="chart-bar bar-loss" style="height:${lossPct}px"></div>
+        <div class="chart-bar bar-intake" style="height:${intakePct}px"></div>
+      </div>
+    `;
+  }).join('');
+  panel.innerHTML = `
+    <div class="results-panel">
+      <div style="padding-bottom:4px;">
+        <div class="panel-title" style="margin-bottom:12px;">Resultados do protocolo</div>
+      </div>
+      ${alertsHTML}
+      <div class="result-grid">
+        <div class="result-card highlight">
+          <div class="result-label">Sódio / hora</div>
+          <div class="result-value">${res.rec_na}</div>
+          <div class="result-range">mg/h · conserv: ${res.conserv} → agrss: ${res.aggressive}</div>
+          <div class="result-desc">Reposição moderada = 70% da perda estimada</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Líquidos / hora</div>
+          <div class="result-value">${res.fluidRec}</div>
+          <div class="result-range">ml/h · faixa: ${res.fluidMin}–${res.fluidMax}</div>
+          <div class="result-desc">75% da taxa de suor estimada</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Concentração alvo</div>
+          <div class="result-value">${res.concRec}</div>
+          <div class="result-range">mg/L na bebida</div>
+          <div class="result-desc">Sódio ÷ volume de fluido</div>
+        </div>
+      </div>
+      <div class="result-card" style="margin-top:4px;">
+        <div class="result-label">Plano hora a hora</div>
+        <table class="hourly-table">
+          <thead>
+            <tr><th>Hora</th><th>Na (mg)</th><th>Fluido (ml)</th><th>Conc (mg/L)</th></tr>
+          </thead>
+          <tbody>${hoursHTML}</tbody>
+        </table>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">PERDA ESTIMADA vs INGESTÃO RECOMENDADA · NA (mg/h)</div>
+        <div class="chart-bars">${chartHTML}</div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,61,90,0.5)"></div>Perda Na</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Ingestão Na</div>
+        </div>
+      </div>
+      <div class="share-bar">
+        <button class="share-btn wa" onclick="shareWhatsApp()" aria-label="Compartilhar plano no WhatsApp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Compartilhar no WhatsApp
+        </button>
+        <button class="share-btn copy" onclick="copyPlan()" aria-label="Copiar resumo do plano">
+          📋 Copiar resumo
+        </button>
+        <button class="share-btn copy" onclick="alert('PDF em breve! Fale com Pedro para receber via WhatsApp.')" aria-label="Gerar PDF do plano" style="opacity:0.6">
+          📄 Gerar PDF (em breve)
+        </button>
+      </div>
+      <div class="disclaimer">
+        <strong>⚠ Aviso educacional:</strong> Esta calculadora é uma ferramenta orientativa baseada em modelos populacionais. Não substitui avaliação individualizada por nutricionista esportivo habilitado. Teste sempre em treino antes de aplicar em competição. Condições médicas específicas podem alterar as recomendações.
+      </div>
+    </div>
+  `;
+}
+
+// ============ UPDATE DASHBOARD CARDS ============
+function updateDashboard(res) {
+  animateValue('dashNa', 0, res.rec_na, 800, ' mg/h');
+  animateValue('dashLiq', 0, res.fluidRec, 800, ' ml/h');
+  animateValue('dashConc', 0, res.concRec, 800, ' mg/L');
+  document.getElementById('dashDur').textContent = state.dur + 'h';
+  setTimeout(() => {
+    document.getElementById('dashNaBar').style.width = Math.min(100, res.rec_na / 1500 * 100) + '%';
+    document.getElementById('dashLiqBar').style.width = Math.min(100, res.fluidRec / 1000 * 100) + '%';
+    document.getElementById('dashConcBar').style.width = Math.min(100, res.concRec / 2000 * 100) + '%';
+    document.getElementById('dashDurBar').style.width = Math.min(100, state.dur / 8 * 100) + '%';
+    ['dashNaTag','dashLiqTag','dashDurTag'].forEach(id => {
+      const el = document.getElementById(id);
+      el.style.display = 'inline-flex';
+    });
+    const concTag = document.getElementById('dashConcTag');
+    concTag.style.display = 'inline-flex';
+    if (res.concRec > 1500) {
+      concTag.className = 'dash-card-tag tag-warn';
+      concTag.textContent = '⚠ Concentrada';
+    } else if (res.concRec < 300) {
+      concTag.className = 'dash-card-tag tag-alert';
+      concTag.textContent = '⛔ Muito diluída';
+    } else {
+      concTag.className = 'dash-card-tag tag-ok';
+      concTag.textContent = '✓ Faixa ideal';
+    }
+  }, 400);
+}
+function animateValue(id, from, to, dur, suffix) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = performance.now();
+  function update(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+    const val = Math.round(from + (to - from) * ease);
+    el.textContent = val + (suffix || '');
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// ============ SHARE ============
+function getPlanText() {
+  if (!calcResults) return '';
+  const r = calcResults;
+  const lines = [
+    `🔋 *Protocolo de Eletrólitos — Pedro Jaloto Nutri*`,
+    ``,
+    `Duração: ${state.dur}h | Temp: ${state.temp} | Intensidade: ${state.intensity}`,
+    `Taxa de suor: ~${getSweatRate().toFixed(1)} L/h`,
+    ``,
+    `📊 *Recomendações horárias:*`,
+    `• Sódio: *${r.rec_na} mg/h* (faixa: ${r.conserv}–${r.aggressive})`,
+    `• Fluidos: *${r.fluidRec} ml/h* (faixa: ${r.fluidMin}–${r.fluidMax})`,
+    `• Concentração: *${r.concRec} mg/L*`,
+    ``,
+    `📋 *Plano hora a hora:*`,
+    ...r.hours.map(h => `H${h.hour}: ${h.na}mg Na · ${h.fluid}ml fluido`),
+    ``,
+    `⚠ Ferramenta educacional. Individualização em consulta com Pedro Jaloto.`,
+    ``,
+    `👉 https://wa.me/5524981222438?text=vim%20do%20site%20e%20queria%20saber%20mais%20sobre%20sua%20consultoria`,
+  ];
+  return lines.join('\n');
+}
+function shareWhatsApp() {
+  const text = getPlanText();
+  const url = `https://wa.me/5524981222438?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+function copyPlan() {
+  const text = getPlanText();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado!';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+  });
+}
+
+// ============ SCROLL ANIMATIONS ============
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('aos-visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('[data-aos]').forEach(el => observer.observe(el));
+
+// ============ INIT ============
+window.addEventListener('load', () => {
+  fillSliderTrack('durSlider', (3-0.5)/(8-0.5));
+  fillSliderTrack('humSlider', (65-20)/(90-20));
+  // Click on radio labels to activate
+  document.querySelectorAll('.radio-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+    });
+  });
+  // Wire up all data-scroll buttons
+  document.querySelectorAll('[data-scroll]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetId = this.getAttribute('data-scroll');
+      if (this.getAttribute('data-close-dots') === 'true') closeDots();
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const offset = 68;
+      const top = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  });
+
+  // Wire up all data-goto-calc buttons
+  document.querySelectorAll('[data-goto-calc]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (this.getAttribute('data-close-dots') === 'true') closeDots();
+      goToCalculadora();
+    });
+  });
+  // Mark initial selected radios
+  document.querySelector('[name="sweat"][value="unknown"]').closest('.radio-option').classList.add('selected');
+  document.querySelector('[name="sodium"][value="unknown"]').closest('.radio-option').classList.add('selected');
+});
+</script>
+</body>
+</html>
